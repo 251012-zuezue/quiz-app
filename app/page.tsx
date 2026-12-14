@@ -1,69 +1,159 @@
-import Image from "next/image";
+"use client";
+
+import { useEffect, useState } from "react";
+
+type Question = {
+  id: number;
+  question: string;
+  answers: string[];
+  correct: string;
+};
 
 export default function Home() {
+  const [questions, setQuestions] = useState<Question[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [current, setCurrent] = useState(0);
+  const [score, setScore] = useState(0);
+  const [selected, setSelected] = useState("");
+  const [started, setStarted] = useState(false);
+  const [finished, setFinished] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/questions")
+      .then((res) => res.json())
+      .then((data) => {
+        setQuestions(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
+  }, []);
+
+  function answer(choice: string) {
+    if (selected !== "") return;
+
+    setSelected(choice);
+
+    if (choice === questions[current].correct) {
+      setScore(score + 1);
+    }
+  }
+
+  function nextQuestion() {
+    if (current + 1 < questions.length) {
+      setCurrent(current + 1);
+      setSelected("");
+    } else {
+      setFinished(true);
+    }
+  }
+
+  function restart() {
+    setCurrent(0);
+    setScore(0);
+    setSelected("");
+    setFinished(false);
+    setStarted(false);
+  }
+
+  if (loading) return <p>問題を読み込み中...</p>;
+
+  if (questions.length === 0) {
+    return <p>問題を取得できませんでした。</p>;
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main style={{
+      minHeight: "100vh",
+      background: "#f0f4ff",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      padding: "20px",
+    }}>
+      <div style={{
+        background: "white",
+        padding: "40px",
+        borderRadius: "20px",
+        width: "100%",
+        maxWidth: "500px",
+        textAlign: "center",
+        boxShadow: "0 4px 20px #0001",
+      }}>
+        <h1>🎯 楽しいクイズチャレンジ</h1>
+
+        {!started ? (
+          <>
+            <p>クイズに挑戦してみよう！</p>
+            <button onClick={() => setStarted(true)}>
+              クイズを始める
+            </button>
+          </>
+        ) : finished ? (
+          <>
+            <h2>🎉 結果発表！</h2>
+            <h1>{score} / {questions.length} 問正解！</h1>
+            <p>
+              正解率：
+              {Math.round((score / questions.length) * 100)}%
+            </p>
+            <p>獲得ポイント：{score * 10} ⭐</p>
+            <button onClick={restart}>
+              もう一度遊ぶ
+            </button>
+          </>
+        ) : (
+          <>
+            <p>問題 {current + 1} / {questions.length}</p>
+            <p>⭐ 現在のポイント：{score * 10} 点</p>
+
+            <h2>{questions[current].question}</h2>
+
+            {questions[current].answers.map((choice) => (
+              <button
+                key={choice}
+                onClick={() => answer(choice)}
+                disabled={selected !== ""}
+                style={{
+                  display: "block",
+                  width: "100%",
+                  padding: "15px",
+                  margin: "10px 0",
+                  borderRadius: "10px",
+                  border: "1px solid #ccc",
+                  color: "#444",
+                  background:
+                    selected === choice
+                      ? choice === questions[current].correct
+                        ? "#a8e6cf"
+                        : "#ffb3b3"
+                      : "white",
+                  fontSize: "16px",
+                }}
+              >
+                {choice}
+              </button>
+            ))}
+
+            {selected !== "" && (
+              <>
+                <h3>
+                  {selected === questions[current].correct
+                    ? "⭕ 正解！"
+                    : "❌ 不正解！"}
+                </h3>
+
+                <button onClick={nextQuestion}>
+                  {current + 1 === questions.length
+                    ? "結果を見る"
+                    : "次の問題へ"}
+                </button>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </main>
   );
 }
