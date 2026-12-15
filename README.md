@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 楽しいクイズチャレンジ
 
-## Getting Started
+## 1. アプリの概要
+「楽しいクイズチャレンジ」は、5問のクイズに挑戦できるWebアプリです。
+正解するとポイントがもらえます。最後に正解数と得点が表示されます。
 
-First, run the development server:
+## 2. 使用した技術
+- Next.js
+- React
+- TypeScript
+- HTML / CSS
+- Jest
+- React Testing Library
+- GitHub Actions
+- Vercel
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## 3. 主な機能
+- クイズのスタート
+- 4つの選択肢から回答
+- 正解・不正解の表示
+- 正解すると10ポイント獲得
+- 最後に結果と得点を表示
+- もう一度遊ぶ機能
+- Web APIからクイズデータを取得
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 4. テスト
+Jestを使用してテストを実施しました。
+現在、6個のテストがあります。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 5. 自動チェック
+GitHub Actionsを使用して、次の処理を自動実行します。
+- ESLint
+- Jest
+- Build
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 6. 公開URL
+https://quiz-app-two-pi-22.vercel.app
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 7. 開発目的
+Next.jsを使ったWebアプリの開発を通して、プログラミング、API、テスト、自動化、Web公開について学ぶことを目的としています。
